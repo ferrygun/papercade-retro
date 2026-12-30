@@ -1,0 +1,62 @@
+#pragma once
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#define GB_WIDTH 160
+#define GB_HEIGHT 144
+#define GB_PACKED_ROW 40
+#define GB_PACKED_BYTES (GB_PACKED_ROW * GB_HEIGHT)
+#define GB_CLOCK_HZ 4194304u
+#define GB_FRAME_CYCLES 70224u
+#define GB_MAX_ROM_BYTES (4u * 1024u * 1024u)   /* ROM is kept in PSRAM (8 MB); 4 MB = header size 0x07 */
+#define GB_BTN_A 1u
+#define GB_BTN_B 2u
+#define GB_BTN_SELECT 4u
+#define GB_BTN_START 8u
+#define GB_BTN_RIGHT 16u
+#define GB_BTN_LEFT 32u
+#define GB_BTN_UP 64u
+#define GB_BTN_DOWN 128u
+/* Single-owner API. Caller keeps ROM storage alive until the next init. */
+bool gb_emulator_validate_rom(const uint8_t *rom, size_t size);
+size_t gb_emulator_rom_save_size(const uint8_t *rom, size_t size);
+bool gb_emulator_init(const uint8_t *rom, size_t size);
+bool gb_emulator_frame(bool skip_render);
+void gb_emulator_request_picture(void);   /* NES/SNES: draw a picture for the screen now */
+const uint8_t *gb_emulator_pixels(void);
+void gb_emulator_buttons(uint8_t pressed);
+uint8_t gb_emulator_demo_counter(void);
+int gb_emulator_error(void);
+typedef struct {
+    int error;
+    /* Core callback argument: memory address for I/O, byte for illegal opcode. */
+    uint16_t error_argument, error_pc;
+    uint32_t ignored_io_reads, ignored_io_writes;
+    uint16_t first_ignored_io_address, first_ignored_io_pc;
+} gb_emulator_diagnostics_t;
+gb_emulator_diagnostics_t gb_emulator_diagnostics(void);
+void gb_emulator_shutdown(void);
+size_t gb_emulator_save_size(void);
+bool gb_emulator_save_dirty(void);
+bool gb_emulator_save_copy(uint8_t *dst, size_t size);
+bool gb_emulator_save_load(const uint8_t *src, size_t size);
+void gb_emulator_save_clean(void);
+
+/* One 535/536-sample mono PCM block per frame, exactly 32 kHz over time. */
+size_t gb_emulator_audio_samples(int16_t *dst, size_t capacity);
+size_t gb_emulator_state_size(void);
+bool gb_emulator_state_copy(uint8_t *dst, size_t size);
+/* Checkpoint into a gb_emulator_state_size() buffer; returns the bytes used (SNES
+ * checkpoints are packed, others use the whole size). 0 on failure. */
+size_t gb_emulator_state_save(uint8_t *dst, size_t capacity);
+bool gb_emulator_state_load(const uint8_t *src, size_t size);
+/* Sticky: CPU/IO snapshot text for debugging. Call with the core paused or locked. */
+void gb_emulator_debug(char *out, size_t size);
+/* Game Boy Color brightness lift, 0 (raw) .. 16 (brightest). */
+void gb_emulator_set_cgb_lift(int lift);
+
+/* Sticky: which console the next validate/save-size/init is for (0 = Game Boy, 1 = Game Gear).
+ * Set from the file name (.gg) before loading. */
+enum { GB_SYSTEM_GAMEBOY = 0, GB_SYSTEM_GAMEGEAR = 1, GB_SYSTEM_NES = 2, GB_SYSTEM_SNES = 3 };
+void gb_emulator_select_system(int system);
+int gb_emulator_active_system(void);

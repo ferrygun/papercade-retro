@@ -1,0 +1,35 @@
+/build*/
+sdkconfig
+sdkconfig.old
+managed_components/
+results/
+dist/
+.venv*/
+.DS_Store
+__pycache__/
+*.pyc
+.vscode/
+.cache/
+compile_commands.json
+
+# Never commit games, saves or firmware images
+*.gb
+*.gbc
+*.gg
+*.nes
+*.sfc
+*.smc
+*.sav
+*.state
+*.bin
+*.img
+*.zip
+*.tgz
+# Freely licensed games used as samples and tests
+!roms/big2small.gb
+!components/esp32-gameboy/tests/fixtures/eink_demo.gb
+
+# Secrets
+.env*
+*.pem
+*.key

@@ -1,0 +1,12 @@
+# Sticky Boy: the busiest Super Nintendo code runs from internal RAM instead of
+# through the 16 KB flash cache (the sound CPU runs between every main CPU step).
+[mapping:snes_hot]
+archive: libesp32-gameboy.a
+entries:
+    spc700:APUExecute (noflash)
+    cpuexec:S9xMainLoop (noflash)
+    cpuexec:S9xDoHBlankProcessing (noflash)
+    getset:S9xGetByte (noflash)
+    getset:S9xSetByte (noflash)
+    getset:S9xGetWord (noflash)
+    getset:S9xSetWord (noflash)
